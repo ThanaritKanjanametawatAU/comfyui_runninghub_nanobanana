@@ -38,6 +38,10 @@ class RH_NanoBananaPro:
     FUNCTION = "execute"
     CATEGORY = "RunningHub"
 
+    @classmethod
+    def IS_CHANGED(cls, **kwargs):
+        return float("NaN")
+
     # ---- helpers ----
 
     def _endpoint_list(self, mode):
