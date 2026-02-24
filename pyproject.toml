@@ -14,7 +14,8 @@ license = {text = "MIT license"}
 requires-python = ">=3.10"
 classifiers = []
 dependencies = [
-
+    "requests",
+    "Pillow",
 ]
 
 
@@ -36,7 +37,7 @@ Documentation = "https://github.com/ThanaritKanjanametawatAU/comfyui_runninghub_
 
 
 [tool.comfy]
-PublisherId = "ThanaritKanjanametawatAU"
+PublisherId = "whitemoney293"
 DisplayName = "ComfyUI-RunningHub-NanoBanana"
 Icon = ""
 Tags = []
