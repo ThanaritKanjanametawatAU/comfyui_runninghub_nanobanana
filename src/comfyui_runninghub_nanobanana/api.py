@@ -12,8 +12,8 @@ from PIL import Image
 # -------- 0. CONSTANTS ----------------
 # ======================================
 
-BASE_URL = "https://www.runninghub.cn"
-UPLOAD_URL = f"{BASE_URL}/task/openapi/upload"
+BASE_URL = "https://www.runninghub.ai"
+UPLOAD_URL = "https://www.runninghub.cn/openapi/v2/media/upload/binary"
 QUERY_URL = f"{BASE_URL}/openapi/v2/query"
 
 ENDPOINTS = {
@@ -33,7 +33,7 @@ ENDPOINTS = {
 # ======================================
 
 def upload_image(api_key, image_tensor):
-    """Upload a ComfyUI IMAGE tensor to RunningHub. Returns fileName string."""
+    """Upload a ComfyUI IMAGE tensor to RunningHub. Returns download_url string."""
     # ComfyUI tensors are (B, H, W, C) float32 [0,1]
     img_np = image_tensor[0].cpu().numpy()
     img_pil = Image.fromarray((img_np * 255).astype(np.uint8))
@@ -44,25 +44,21 @@ def upload_image(api_key, image_tensor):
 
     resp = requests.post(
         UPLOAD_URL,
-        data={"apiKey": api_key, "fileType": "image"},
+        headers=_auth_header(api_key),
         files={"file": ("image.png", buf, "image/png")},
         timeout=60,
     )
     resp.raise_for_status()
     body = resp.json()
+    print(f"[NanoBananaPro] Upload response: {json.dumps(body)[:500]}")
 
     if body.get("code") != 0:
         raise RuntimeError(f"Upload failed: {body.get('msg', 'unknown error')}")
 
-    filename = body.get("data", {}).get("fileName")
-    if not filename:
-        raise RuntimeError("Upload succeeded but no fileName in response")
-    return filename
-
-
-def build_image_url(filename):
-    """Construct the full image URL from an uploaded fileName."""
-    return f"{BASE_URL}/view?filename={filename}&type=input&subfolder="
+    download_url = body.get("data", {}).get("download_url")
+    if not download_url:
+        raise RuntimeError(f"Upload succeeded but no download_url in response: {json.dumps(body)[:300]}")
+    return download_url
 
 
 # ======================================

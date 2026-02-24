@@ -4,7 +4,6 @@ import json
 from .api import (
     ENDPOINTS,
     upload_image,
-    build_image_url,
     submit_task,
     poll_result,
     download_image_as_tensor,
@@ -53,11 +52,13 @@ class RH_NanoBananaPro:
         return ["official"]
 
     def _build_payload(self, prompt, resolution, aspect_ratio, image_url=None):
-        """Build the API request payload."""
-        ratio = "1:1" if (not aspect_ratio or aspect_ratio == "auto") else aspect_ratio
-        payload = {"prompt": prompt, "resolution": resolution, "aspectRatio": ratio}
+        """Build the API request payload. aspectRatio is T2I-only (official edit rejects it)."""
+        payload = {"prompt": prompt, "resolution": resolution}
         if image_url:
             payload["imageUrls"] = [image_url]
+        else:
+            ratio = "1:1" if (not aspect_ratio or aspect_ratio == "auto") else aspect_ratio
+            payload["aspectRatio"] = ratio
         return payload
 
     # ---- main entry ----
@@ -71,14 +72,15 @@ class RH_NanoBananaPro:
         image_url = None
         if image is not None:
             mode = "edit"
-            filename = upload_image(api_key, image)
-            image_url = build_image_url(filename)
-            print(f"[NanoBananaPro] Uploaded image: {filename}")
+            image_url = upload_image(api_key, image)
+            print(f"[NanoBananaPro] Image URL: {image_url}")
         else:
             mode = "text-to-image"
 
         payload = self._build_payload(prompt, resolution, aspect_ratio, image_url)
         endpoints_to_try = self._endpoint_list(endpoint_mode)
+        print(f"[NanoBananaPro] Prompt: {prompt[:200]}")
+        print(f"[NanoBananaPro] Payload: {json.dumps(payload)[:500]}")
 
         # Try each endpoint in order
         last_error = None
