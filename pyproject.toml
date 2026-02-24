@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "comfyui_runninghub_nanobanana"
-version = "0.0.1"
+version = "0.0.2"
 description = "RunningHub Nano Banana Pro API node for ComfyUI"
 authors = [
   {name = "Thanarit Kanjanametawat", email = "thanarit.bonus@gmail.com"}
